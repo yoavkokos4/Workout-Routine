@@ -26,12 +26,12 @@ body {
   --border: #E2D8C6;
   --text: #1B140D;
   --dim: #6E6455;
-  --faint: #A79A86;
+  --faint: #766B5C;
   --accent: #2B2620;
   --accent-ink: #FBF7F1;
-  --pr: #1E8E5F;
+  --pr: #177A50;
   --push: #A8391F;
-  --pull: #1D8FA8;
+  --pull: #177489;
   --mix: #8A3FBF;
   font-family: 'Inter', sans-serif;
   color: var(--text);
@@ -64,7 +64,7 @@ svg { display: block; }
 @keyframes wtChipPop { 0% { transform: scale(.7); opacity: 0; } 65% { transform: scale(1.07); opacity: 1; } 100% { transform: scale(1); } }
 .wt-chip-pop { animation: wtChipPop .32s cubic-bezier(.34,1.56,.64,1); }
 
-@keyframes wtPrPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(30,142,95,0); } 50% { box-shadow: 0 0 0 5px rgba(30,142,95,.22); } }
+@keyframes wtPrPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(23,122,80,0); } 50% { box-shadow: 0 0 0 5px rgba(23,122,80,.22); } }
 .wt-chip-pr-new { animation: wtPrPulse 1.2s ease-out 1; }
 
 @keyframes wtCheckPop { from { transform: scale(0); } to { transform: scale(1); } }
@@ -211,7 +211,7 @@ svg { display: block; }
 .wt-ex-body { padding: 2px 12px 14px; display: flex; flex-direction: column; gap: 6px; }
 .wt-ex-anim { animation: wtFadeUp .3s cubic-bezier(.16,.8,.3,1); }
 .wt-setrow { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 12px; width: 100%; border: none; font-family: inherit; text-align: left; }
-.wt-setrow-done { background: rgba(30,142,95,.10); color: var(--text); cursor: pointer; }
+.wt-setrow-done { background: rgba(23,122,80,.10); color: var(--text); cursor: pointer; }
 .wt-setrow-pending { background: transparent; border: 1px dashed var(--border); color: var(--faint); }
 .wt-setnum { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; flex-shrink: 0; }
 .wt-setnum-done { background: var(--pr); border-color: var(--pr); color: #fff; }
@@ -274,6 +274,32 @@ svg { display: block; }
 .wt-empty svg { opacity: .45; }
 .wt-empty p { font-size: 13px; margin: 0; line-height: 1.65; max-width: 260px; }
 .wt-empty-title { font-weight: 500; color: var(--text); margin-bottom: 4px !important; }
+
+/* ---- accessibility pass ---- */
+/* Bigger tap areas (invisible) so small icon buttons are easy to hit mid-workout */
+.wt-icon-btn, .wt-icon-btn-quiet, .wt-emoji-btn, .wt-color-dot, .wt-chip-x, .wt-text-link, .wt-step-btn { position: relative; }
+.wt-icon-btn::after, .wt-emoji-btn::after { content: ""; position: absolute; inset: -5px; }
+.wt-icon-btn-quiet::after { content: ""; position: absolute; inset: -7px; }
+.wt-color-dot::after { content: ""; position: absolute; inset: -10px; }
+.wt-chip-x::after { content: ""; position: absolute; inset: -6px; }
+.wt-text-link::after { content: ""; position: absolute; inset: -14px -6px; }
+.wt-editor .wt-step-btn::after { content: ""; position: absolute; inset: -5px; }
+.wt-color-row { gap: 20px; }
+.wt-links-row { gap: 30px 24px; }
+.wt-filter-chip, .wt-quick-add-chip, .wt-tag { min-height: 40px; }
+.wt-rest-btn { min-height: 44px; }
+.wt-nav-btn, .wt-log-btn, .wt-add-set-btn, .wt-check-row, .wt-input, .wt-quick-add-chip, .wt-tag, .wt-filter-chip { min-height: 44px; }
+.wt-big-input { min-height: 44px; }
+.wt-week-letter { font-size: 11px; }
+/* Visible keyboard focus */
+button:focus-visible, [role="button"]:focus-visible, a:focus-visible, .wt-input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wt-big-input:focus-visible { outline: none; }
+.wt-stepper-mid:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+.wt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Respect "reduce motion" */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
 </style>
 </head>
 <body>
@@ -284,7 +310,7 @@ svg { display: block; }
   "use strict";
 
   var STORAGE_KEY = "workout-app-data-v1";
-  var DAY_COLORS = { push: "#A8391F", pull: "#1D8FA8", mix: "#8A3FBF" };
+  var DAY_COLORS = { push: "#A8391F", pull: "#177489", mix: "#8A3FBF" };
 
   var SEED_TEMPLATES = [
     { id: "push-day", name: "Push Day", color: "push", exercises: [
@@ -662,7 +688,7 @@ svg { display: block; }
       var isToday = d.toDateString() === today.toDateString();
       var dotStyle = match ? "background:" + (DAY_COLORS[match.dayColor] || "var(--dim)") + ";border-color:transparent;" : "";
       cols.push(
-        '<div class="wt-week-col"><span class="wt-week-letter' + (isToday ? " wt-week-letter-today" : "") + '">' + d.toLocaleDateString("en-US", { weekday: "narrow" }) +
+        '<div class="wt-week-col" role="img" aria-label="' + d.toLocaleDateString("en-US", { weekday: "long" }) + (isToday ? " (today)" : "") + ": " + (match ? "workout logged" : "no workout") + '"><span class="wt-week-letter' + (isToday ? " wt-week-letter-today" : "") + '">' + d.toLocaleDateString("en-US", { weekday: "narrow" }) +
         '</span><span class="wt-week-dot" style="' + dotStyle + '"></span></div>'
       );
     }
@@ -1176,9 +1202,52 @@ svg { display: block; }
         '<button class="wt-rest-btn" data-action="rest-add">+15s</button><button class="wt-rest-btn" data-action="rest-skip">Skip</button></div>';
     }
     html += renderNav();
-    if (toastMsg) html += '<div class="wt-toast">' + esc(toastMsg) + '</div>';
+    if (toastMsg) html += '<div class="wt-toast" role="status" aria-live="polite">' + esc(toastMsg) + '</div>';
     document.getElementById("app").innerHTML = html;
+    a11yPass();
     animateRings();
+  }
+
+  // Names for icon-only buttons, labels for keyboard/screen-reader users.
+  var STEP_NAMES = { w: "weight", r: "reps" };
+  var COLOR_NAMES = { push: "Push color", pull: "Pull color", mix: "Mixed color" };
+  function a11yLabel(el) {
+    var a = el.getAttribute("data-action"), arg = el.getAttribute("data-arg") || "";
+    switch (a) {
+      case "go-view": return arg === "home" || arg === "" ? "Close" : null;
+      case "cancel-workout": return "Cancel workout";
+      case "cancel-template-edit": return "Close";
+      case "edit-template": return arg === "new" ? "New plan" : "Edit plan";
+      case "delete-template": return "Delete plan";
+      case "delete-set": return "Delete set";
+      case "remove-exercise": return "Remove exercise";
+      case "edit-emoji": return "Change emoji";
+      case "move-template-exercise": return arg.slice(-2) === "up" ? "Move up" : "Move down";
+      case "set-template-color": return COLOR_NAMES[arg] || "No color";
+      case "step": var p = arg.split(":"); return (+p[2] > 0 ? "Increase " : "Decrease ") + (STEP_NAMES[p[1]] || "value");
+      default: return null;
+    }
+  }
+  function a11yPass() {
+    var app = document.getElementById("app");
+    app.querySelectorAll("button[data-action]").forEach(function (b) {
+      if (b.getAttribute("aria-label")) return;
+      var hasText = b.textContent.replace(/[\s\u2212+]/g, "").length > 0 && b.className.indexOf("wt-step-btn") === -1 && !b.querySelector("svg:only-child");
+      var label = a11yLabel(b);
+      if (label && (!hasText || b.className.indexOf("wt-icon") !== -1 || b.className.indexOf("wt-step-btn") !== -1 || b.className.indexOf("wt-color-dot") !== -1 || b.className.indexOf("wt-chip-x") !== -1 || b.className.indexOf("wt-emoji") !== -1)) b.setAttribute("aria-label", label);
+    });
+    app.querySelectorAll(".wt-chip-x:not([aria-label])").forEach(function (b) { b.setAttribute("aria-label", "Delete set"); });
+    app.querySelectorAll(".wt-color-dot-active, .wt-filter-chip-active, .wt-segmented button.active").forEach(function (b) { b.setAttribute("aria-pressed", "true"); });
+    app.querySelectorAll(".wt-filter-chip:not(.wt-filter-chip-active), .wt-color-dot:not(.wt-color-dot-active)").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+    app.querySelectorAll(".wt-ex-head").forEach(function (h) { h.setAttribute("aria-expanded", h.parentElement.classList.contains("wt-excard-open") ? "true" : "false"); });
+    app.querySelectorAll(".wt-nav-active").forEach(function (b) { b.setAttribute("aria-current", "page"); });
+    app.querySelectorAll(".wt-nav").forEach(function (n) { n.setAttribute("role", "navigation"); n.setAttribute("aria-label", "Main"); });
+    app.querySelectorAll(".wt-check-row").forEach(function (b) { b.setAttribute("role", "checkbox"); b.setAttribute("aria-checked", b.querySelector(".wt-checkbox-checked") ? "true" : "false"); });
+    // Tappable non-buttons (exercise cards, table rows, chips) become keyboard-reachable
+    app.querySelectorAll("[data-action]:not(button):not(a):not(input):not(select):not(textarea)").forEach(function (el) {
+      el.setAttribute("role", "button"); el.setAttribute("tabindex", "0");
+    });
+    app.querySelectorAll("button svg, .wt-ring-wrap svg, .wt-empty svg, .wt-nav svg").forEach(function (s) { s.setAttribute("aria-hidden", "true"); });
   }
 
   // ---------- actions ----------
@@ -1468,6 +1537,9 @@ svg { display: block; }
   });
 
   document.getElementById("app").addEventListener("keydown", function (e) {
+    if ((e.key === "Enter" || e.key === " ") && e.target.getAttribute && e.target.getAttribute("role") === "button" && e.target.tagName !== "BUTTON") {
+      e.preventDefault(); e.target.click(); return;
+    }
     if (e.key !== "Enter") return;
     if (e.target.id === "new-exercise-input") addExercise(e.target.value);
     if (e.target.id === "new-template-exercise-input") addTemplateExercise();
