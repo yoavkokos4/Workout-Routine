@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pump</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -388,6 +388,9 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible, .wt-input:
 .wt-setval { font-size: 15px; }
 .wt-excard-open { border-width: 1.5px; }
 #history-search-input { width: 100%; }
+/* 16px inputs: iPhones only zoom into a focused field when its text is smaller than this, so pinch-zoom can stay enabled */
+.wt-input, .wt-input-tiny { font-size: 16px; }
+.wt-input-tiny { padding: 9px 4px; }
 @media (prefers-color-scheme: dark) { .wt-card { box-shadow: none; } }
 </style>
 </head>
