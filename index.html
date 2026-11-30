@@ -8,7 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Pump">
-<meta name="theme-color" content="#FBF7F1">
+<meta name="theme-color" content="#FBF7F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14110E" media="(prefers-color-scheme: dark)">
 <meta name="description" content="A minimal, personal workout tracker — log sets, plan training days, and follow your progress over time.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -18,6 +19,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { color-scheme: light dark; }
 html, body { margin: 0; padding: 0; background: #FBF7F1; overscroll-behavior-y: none; }
 body {
   --bg: #FBF7F1;
@@ -300,6 +302,86 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible, .wt-input:
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
+
+/* ================= Linear restyle (StyleSeed skin) ================= */
+.wt-display, .wt-h2, .wt-ring-num, .wt-stat-value, .wt-big-input, .wt-plan-name { font-family: 'Fraunces', serif; font-weight: 500; letter-spacing: -0.01em; }
+.wt-display { font-size: 34px; line-height: 1.1; }
+.wt-h2 { font-size: 26px; }
+.wt-plan-name { font-size: 22px; }
+.wt-eyebrow, .wt-section-title, .wt-stat-label, .wt-plan-label, .wt-unit, .wt-step-label, .wt-table th { font-family: 'IBM Plex Mono', monospace; font-weight: 400; }
+.wt-eyebrow { font-size: 10.5px; letter-spacing: 0.14em; }
+.wt-section-title { font-size: 10.5px; letter-spacing: 0.1em; }
+.wt-stat-label, .wt-table th { font-size: 10px; letter-spacing: 0.08em; }
+/* softer, rounder surfaces */
+.wt-cta, .wt-option, .wt-input, .wt-add-set-btn, .wt-quick-add-chip, .wt-tag { border-radius: 8px; }
+.wt-chip { border-radius: 6px; }
+.wt-segmented { border-radius: 8px; }
+.wt-stat-tile, .wt-chart-card { border-radius: 16px; box-shadow: 0 1px 3px rgba(43,38,32,.05); }
+.wt-excard { border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+.wt-excard-open { box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.wt-excard-done { background: var(--surface-2); }
+.wt-toast { border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+.wt-cta-finish { box-shadow: 0 4px 12px rgba(0,0,0,.12); }
+.wt-plan-card { box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+.wt-log-btn { border-radius: 10px; }
+.wt-nav { background: rgba(251,247,241,0.92); }
+.wt-ring-num { font-size: 24px; }
+.wt-rest { background: var(--text); color: var(--bg); border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.18); }
+.wt-rest-btn { background: rgba(127,127,127,.28); }
+.wt-nav-active { color: var(--accent); }
+.wt-week-letter-today::after { background: var(--accent); }
+
+/* dark mode (follows the phone setting) */
+@media (prefers-color-scheme: dark) {
+  html, body { background: #14110E; }
+  body {
+    --bg: #14110E; --surface: #1C1814; --surface-2: #26211B; --border: rgba(255,240,220,0.11);
+    --text: #F5EEE3; --dim: #B3A795; --faint: #8F8372;
+    --accent: #F2E9DA; --accent-ink: #14110E;
+    --pr: #3DBE8B; --push: #E0674A; --pull: #3BB4CF; --mix: #B488F0;
+  }
+  .wt-nav { background: rgba(20,17,14,0.9); }
+  .wt-stat-tile, .wt-chart-card, .wt-excard, .wt-excard-open, .wt-toast, .wt-cta-finish, .wt-rest { box-shadow: none; }
+  .wt-ex-check, .wt-setnum-done { color: #14110E; }
+  .wt-setrow-done { background: rgba(61,190,139,.14); }
+  .wt-excard-done { background: #201C17; }
+  .wt-toast { background: #26211B; }
+  .wt-cta:disabled { background: #26211B; color: #6E6455; }
+}
+
+/* ================= Redesign: dashboard + focused workout ================= */
+.wt-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+.wt-card-list { padding: 2px 18px; }
+.wt-card-list .wt-row:last-child, .wt-card-list .wt-table tr:last-child td { border-bottom: none; }
+.wt-card-list .wt-table th:first-child, .wt-card-list .wt-table td:first-child { padding-left: 0; }
+.wt-card-list .wt-table th { padding-top: 14px; }
+/* Home */
+.wt-home .wt-plan-card { margin: 0 0 14px; padding: 20px; }
+.wt-home .wt-week-card { margin-bottom: 14px; }
+.wt-home .wt-week-card .wt-ring-block { margin: 0 0 16px; }
+.wt-home .wt-week-card .wt-week { margin: 0; }
+.wt-home .wt-stat-grid { margin: 0 0 14px; }
+.wt-home .wt-stat-tile { padding: 16px; }
+.wt-home .wt-cta-ghost { margin: 0 0 8px; }
+.wt-home .wt-section-title { margin: 28px 0 10px; }
+.wt-stat-value { font-size: 26px; }
+.wt-stat-tile .wt-stat-label { margin-top: 2px; }
+/* Workout: sticky progress header + bigger controls */
+.wt-sticky { position: sticky; top: 0; z-index: 6; margin: -30px -20px 16px; padding: 30px 20px 4px; background: var(--bg); background: color-mix(in srgb, var(--bg) 90%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.wt-sticky .wt-row-between { margin-bottom: 10px; }
+.wt-sticky .wt-mini-prog { margin: 0 0 10px; }
+.wt-sticky .wt-mini-bar { height: 8px; border-radius: 4px; }
+.wt-sticky .wt-mini-bar > div { border-radius: 4px; }
+.wt-big-input { font-size: 32px; }
+.wt-editor { padding: 12px 12px 14px; border-radius: 16px; }
+.wt-editor .wt-step-btn { width: 44px; height: 44px; font-size: 22px; }
+.wt-editor .wt-step-btn::after { inset: -2px; }
+.wt-log-btn { min-height: 52px; font-size: 15px; border-radius: 12px; margin-top: 12px; }
+.wt-setrow { padding: 10px 12px; }
+.wt-setval { font-size: 15px; }
+.wt-excard-open { border-width: 1.5px; }
+#history-search-input { width: 100%; }
+@media (prefers-color-scheme: dark) { .wt-card { box-shadow: none; } }
 </style>
 </head>
 <body>
@@ -788,21 +870,33 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible, .wt-input:
         '<span class="wt-row-value">' + daysAgoText(s.date) + '</span></div>';
     }).join("");
 
-    return '<div class="wt-screen">' +
+    var mStats = monthStats();
+    var lastPR = prTimeline(1)[0];
+    var tiles = '<div class="wt-stat-grid wt-home-stats">' +
+      statTile(weekSets, "Sets this week") +
+      statTile(streak + (streak === 1 ? " wk" : " wks"), "Streak") +
+      statTile(mStats.volume.toLocaleString() + "kg", "Volume this month") +
+      statTile(lastPR ? emojiFor(lastPR.exerciseName) + " " + lastPR.weight + "kg" : "\u2014", "Latest PR") +
+      '</div>';
+
+    return '<div class="wt-screen wt-home">' +
       '<div class="wt-eyebrow">Pump</div>' +
       '<h1 class="wt-display">' + greeting + '</h1>' +
       (last
-        ? '<p class="wt-subtle">Last session ' + daysAgoText(last.date).toLowerCase() + ' · ' + sessionVolume(last).toLocaleString() + 'kg moved</p>'
-        : '<p class="wt-subtle">No sessions logged yet.</p>') +
-      '<div class="wt-ring-block">' + ring(weekSessions.length, data.goals.sessions, "var(--accent)", "workouts") +
-      '<div><div class="wt-ring-caption"><b>' + weekSessions.length + ' of ' + data.goals.sessions + ' workouts</b> this week · ' + weekSets + ' sets logged.</div>' +
-      (streak > 0 ? '<div class="wt-ring-caption" style="margin-top:9px;display:flex;align-items:center;gap:6px;color:var(--accent)">' + ICON.flame + '<span style="color:var(--text);font-weight:600">' + streak + '</span>&nbsp;week streak</div>' : '') +
-      '<button class="wt-text-link" style="margin-top:11px" data-action="go-view" data-arg="goals">Edit weekly goal</button>' +
-      '</div></div>' +
-      weekStripHtml() +
+        ? '<p class="wt-subtle" style="margin-bottom:18px">Last session ' + daysAgoText(last.date).toLowerCase() + ' \u00b7 ' + sessionVolume(last).toLocaleString() + 'kg moved</p>'
+        : '<p class="wt-subtle" style="margin-bottom:18px">No sessions logged yet. Start your first workout below.</p>') +
       upNextCard() +
+      '<div class="wt-card wt-week-card">' +
+        '<div class="wt-ring-block">' + ring(weekSessions.length, data.goals.sessions, "var(--accent)", "workouts") +
+        '<div><div class="wt-ring-caption"><b>' + weekSessions.length + ' of ' + data.goals.sessions + ' workouts</b> this week \u00b7 ' + weekSets + ' sets logged.</div>' +
+        (streak > 0 ? '<div class="wt-ring-caption" style="margin-top:9px;display:flex;align-items:center;gap:6px;color:var(--accent)">' + ICON.flame + '<span style="color:var(--text);font-weight:600">' + streak + '</span>&nbsp;week streak</div>' : '') +
+        '<button class="wt-text-link" style="margin-top:11px" data-action="go-view" data-arg="goals">Edit weekly goal</button>' +
+        '</div></div>' +
+        weekStripHtml() +
+      '</div>' +
+      tiles +
       '<button class="wt-cta wt-cta-ghost" data-action="go-start-workout">' + ICON.workout + ' Choose another workout</button>' +
-      (data.sessions.length ? '<div class="wt-section-title">Recent</div><div class="wt-list">' + recent + '</div>' : '') +
+      (data.sessions.length ? '<div class="wt-section-title">Recent</div><div class="wt-card wt-card-list"><div class="wt-list">' + recent + '</div></div>' : '') +
       '<div class="wt-links-row"><button class="wt-text-link" data-action="go-view" data-arg="settings">Settings &amp; backup</button></div>' +
       '</div>';
   }
@@ -956,10 +1050,11 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible, .wt-input:
     }).join("");
 
     return '<div class="wt-screen">' +
+      '<div class="wt-sticky">' +
       '<div class="wt-row-between"><div class="wt-eyebrow" style="color:' + badgeColor + ';margin:0">' + emojiFor(draft.templateName || "Freestyle") + ' ' + esc(draft.templateName || "Freestyle") +
       ' · ' + formatDateShort(draft.date) + '</div>' +
       '<button class="wt-icon-btn" data-action="cancel-workout">' + ICON.close + '</button></div>' +
-      ringBlock + blocks +
+      ringBlock + '</div>' + blocks +
       '<div class="wt-add-exercise"><div class="wt-add-exercise-label">Add exercise</div>' +
       '<div class="wt-set-form"><input class="wt-input" list="exercise-options" placeholder="Exercise name" id="new-exercise-input">' +
       '<datalist id="exercise-options">' + available.map(function (n) { return '<option value="' + esc(n) + '">'; }).join("") + '</datalist>' +
@@ -1039,7 +1134,7 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible, .wt-input:
           '<td class="wt-mono">' + sessionVolume(s).toLocaleString() + 'kg</td>' +
           '</tr>' + detailRow;
       }).join("");
-      tableHtml = '<table class="wt-table"><thead><tr><th>Date</th><th>Plan</th><th>Sets</th><th>Vol</th></tr></thead><tbody>' + rows + '</tbody></table>';
+      tableHtml = '<div class="wt-card wt-card-list"><table class="wt-table"><thead><tr><th>Date</th><th>Plan</th><th>Sets</th><th>Vol</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
     }
 
     return '<div class="wt-screen"><h2 class="wt-h2">History</h2>' +
@@ -1085,11 +1180,11 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible, .wt-input:
       }
     }
 
-    var prRows = prs.length ? '<div class="wt-list">' + prs.map(function (p) {
+    var prRows = prs.length ? '<div class="wt-card wt-card-list"><div class="wt-list">' + prs.map(function (p) {
       return '<div class="wt-row"><span class="wt-row-tag" style="background:var(--pr)"></span>' +
         '<div class="wt-row-main"><div class="wt-row-title">' + emojiFor(p.exerciseName) + ' ' + esc(p.exerciseName) + '</div><div class="wt-row-meta">' + p.weight + 'kg × ' + p.reps + '</div></div>' +
         '<span class="wt-row-value">' + daysAgoText(p.date) + '</span></div>';
-    }).join("") + '</div>' : '<p class="wt-subtle">No personal bests logged yet.</p>';
+    }).join("") + '</div></div>' : '<p class="wt-subtle">No personal bests logged yet.</p>';
 
     return '<div class="wt-screen"><h2 class="wt-h2">Trends</h2>' +
       statTiles +
