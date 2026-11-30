@@ -680,16 +680,6 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible, .wt-input:
     });
     return best;
   }
-  // if every target set hit the top of the rep range last time, suggest more weight
-  function progressionFor(entry) {
-    if (!entry.target || !entry.target.sets || !entry.target.repMax) return null;
-    var prev = lastEntryFor(entry.exerciseName);
-    if (!prev || prev.sets.length < entry.target.sets) return null;
-    var ok = prev.sets.every(function (st) { return st.reps >= entry.target.repMax; });
-    if (!ok) return null;
-    var top = prev.sets.reduce(function (m, st) { return Math.max(m, st.weight); }, 0);
-    return { weight: Math.round((top + data.settings.step) * 100) / 100, reps: entry.target.repMin || entry.target.repMax };
-  }
   function nextTemplate() {
     if (!data.templates.length) return null;
     for (var i = data.sessions.length - 1; i >= 0; i--) {
@@ -999,15 +989,14 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible, .wt-input:
   function editorHtml(entry, idx, si) {
     var editing = si !== null;
     var prev = lastSetFor(entry.exerciseName, entry);
-    var prog = (!editing && !entry.sets.length) ? progressionFor(entry) : null;
-    var src = editing ? entry.sets[si] : (prog || prev);
+    var src = editing ? entry.sets[si] : prev;
     var w = src ? src.weight : "", r = src ? src.reps : "";
-    var hint = editing ? '' : (prog ? '⬆️ You hit ' + entry.target.repMax + '+ reps on every set — try ' + prog.weight + 'kg'
-      : (prev ? 'Last time — ' + prev.weight + 'kg × ' + prev.reps : ''));
+    var hint = editing ? '' : (prev ? 'Last time — ' + prev.weight + 'kg × ' + prev.reps : '');
+
     var n = editing ? si + 1 : entry.sets.length + 1;
     var extra = !editing && entry.target && entry.sets.length >= entry.target.sets;
     return '<div class="wt-editor">' +
-      (hint ? '<div class="wt-editor-hint">' + hint + '</div>' : '') +
+      (hint ? '<div class="wt-editor-hint">' + hint + '</div>' : '')  +
       '<div class="wt-steppers">' +
       '<div class="wt-stepper"><button class="wt-step-btn" data-action="step" data-arg="' + idx + ':w:-1">−</button>' +
       '<div class="wt-stepper-mid"><input class="wt-big-input" type="number" inputmode="decimal" step="any" placeholder="0" id="w-input-' + idx + '"' + (src ? ' value="' + w + '"' : '') + '><span class="wt-unit">kg</span></div>' +
@@ -1039,11 +1028,10 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible, .wt-input:
       entry.sets.forEach(function (st, si) { rows += editingSI === si ? editorHtml(entry, idx, si) : setRowDone(idx, si, st); });
       var planned = entry.target ? entry.target.sets : 0;
       var prevSet = lastSetFor(entry.exerciseName, entry);
-      var prog = !entry.sets.length ? progressionFor(entry) : null;
-      var ref = prog || (entry.sets.length ? entry.sets[entry.sets.length - 1] : prevSet);
+      var ref = entry.sets.length ? entry.sets[entry.sets.length - 1] : prevSet;
       if (editingSI === null) rows += editorHtml(entry, idx, null);
       var prevEntryP = lastEntryFor(entry.exerciseName);
-      for (var n = entry.sets.length + (editingSI === null ? 1 : 0); n < planned; n++) { var rf = (!prog && prevEntryP && prevEntryP.sets[n]) || ref; rows += setRowPending(n + 1, rf ? rf.weight : "", rf ? rf.reps : ""); }
+      for (var n = entry.sets.length + (editingSI === null ? 1 : 0); n < planned; n++) { var rf = (prevEntryP && prevEntryP.sets[n]) || ref; rows += setRowPending(n + 1, rf ? rf.weight : "", rf ? rf.reps : ""); }
       var best = bestWeightFor(entry.exerciseName);
       body = '<div class="wt-ex-body' + (exAnim === idx ? ' wt-ex-anim' : '') + '">' + rows + (best > 0 ? '<div class="wt-best-hint">Best so far — ' + best + 'kg × ' + bestRepsAt(entry.exerciseName, best) + '</div>' : '') + '</div>';
     }
