@@ -365,7 +365,12 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible, .wt-input:
 .wt-home .wt-cta-ghost { margin: 0 0 8px; }
 .wt-home .wt-section-title { margin: 28px 0 10px; }
 .wt-stat-value { font-size: 26px; }
-.wt-try { color: var(--pr); font-weight: 600; }
+.wt-trend-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; font-size: 12.5px; color: var(--dim); }
+.wt-trend-delta { color: var(--text); font-weight: 600; font-family: 'IBM Plex Mono', monospace; }
+.wt-screen .wt-filter-row { margin-bottom: 12px; }
+.wt-scroll-row { flex-wrap: nowrap; overflow-x: auto; margin: 0 -20px 12px; padding: 2px 20px 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.wt-scroll-row::-webkit-scrollbar { display: none; }
+.wt-scroll-row .wt-filter-chip { flex: none; white-space: nowrap; }
 .wt-home .wt-card-list .wt-row { padding: 11px 0; }
 .wt-stat-tile .wt-stat-label { margin-top: 2px; }
 /* Workout: sticky progress header + bigger controls */
@@ -614,6 +619,15 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible, .wt-input:
     });
     return weeks;
   }
+  function last12WeeksWorkouts() {
+    var weeks = new Array(12).fill(0);
+    var thisMonday = mondayOf(new Date());
+    data.sessions.forEach(function (s) {
+      var weeksAgo = Math.round((thisMonday - mondayOf(new Date(s.date))) / (7 * 86400000));
+      if (weeksAgo >= 0 && weeksAgo < 12) weeks[11 - weeksAgo] += 1;
+    });
+    return weeks;
+  }
   function exerciseSeries(name) {
     var out = [];
     data.sessions.forEach(function (s) {
@@ -800,7 +814,7 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible, .wt-input:
     opts = opts || {};
     var h = opts.height || 60;
     var color = opts.color || "var(--accent)";
-    var max = Math.max.apply(null, values.concat([1]));
+    var max = Math.max.apply(null, values.concat([1, opts.max || 0]));
     var n = values.length;
     var gap = 1.2;
     var bw = (100 - gap * (n - 1)) / n;
@@ -809,9 +823,10 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible, .wt-input:
       var x = i * (bw + gap);
       var y = h - bh;
       var op = i === n - 1 ? 1 : 0.55;
-      return '<rect x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '" width="' + bw.toFixed(2) + '" height="' + bh.toFixed(2) + '" rx="1" fill="' + color + '" opacity="' + op + '"></rect>';
+      return '<rect x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '" width="' + bw.toFixed(2) + '" height="' + bh.toFixed(2) + '" rx="1" fill="' + (opts.colorFor ? opts.colorFor(v, i) : color) + '" opacity="' + op + '"></rect>';
     }).join("");
-    return '<div class="wt-chart-svg-wrap"><svg viewBox="0 0 100 ' + h + '" width="100%" height="' + h + '" preserveAspectRatio="none">' + bars + '</svg></div>';
+    var goalLine = opts.goal ? '<line x1="0" x2="100" y1="' + (h - (opts.goal / max) * h).toFixed(2) + '" y2="' + (h - (opts.goal / max) * h).toFixed(2) + '" stroke="var(--faint)" stroke-width="1.2" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"></line>' : '';
+    return '<div class="wt-chart-svg-wrap"><svg viewBox="0 0 100 ' + h + '" width="100%" height="' + h + '" preserveAspectRatio="none">' + bars + goalLine + '</svg></div>';
   }
   function lineChartSvg(values, opts) {
     opts = opts || {};
@@ -824,7 +839,7 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible, .wt-input:
     var pad = 7;
     var pts = [];
     for (var i = 0; i < n; i++) {
-      var x = (i / (n - 1)) * 100;
+      var x = 2 + (i / (n - 1)) * 96;
       var y = pad + (1 - (values[i] - min) / (max - min)) * (h - pad * 2);
       pts.push([x, y]);
     }
@@ -871,8 +886,6 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible, .wt-input:
         any = true;
         var top = prev.sets.reduce(function (m, st) { return (st.weight > m.weight || (st.weight === m.weight && st.reps > m.reps)) ? st : m; }, prev.sets[0]);
         right = top.weight + "kg × " + top.reps;
-        var prog = progressionFor({ exerciseName: ex.name, target: { sets: ex.targetSets, repMin: ex.repMin, repMax: ex.repMax } });
-        if (prog) note = '<div class="wt-row-meta wt-try">Try ' + prog.weight + 'kg today</div>';
       }
       return '<div class="wt-row"><div class="wt-row-main"><div class="wt-row-title">' + emojiFor(ex.name) + ' ' + esc(ex.name) + '</div>' + note + '</div>' +
         '<span class="wt-row-value">' + right + '</span></div>';
@@ -1155,40 +1168,40 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible, .wt-input:
     if (!data.sessions.length) {
       return '<div class="wt-screen"><h2 class="wt-h2">Trends</h2>' + emptyState("No data yet", "Finish a workout to start seeing progress and trends here.") + '</div>';
     }
-    var month = monthStats();
-    var streak = computeStreak();
-    var weeks = last12WeeksVolume();
     var mostTrained = mostTrainedExercises(8);
     if (progressExercise === null || mostTrained.indexOf(progressExercise) === -1) progressExercise = mostTrained[0] || null;
     var series = progressExercise ? exerciseSeries(progressExercise) : [];
     var prs = prTimeline(8);
 
-    var statTiles = '<div class="wt-stat-grid">' +
-      statTile(month.sessions, "Sessions this month") +
-      statTile(month.sets, "Sets this month") +
-      statTile(month.volume.toLocaleString() + 'kg', "Volume this month") +
-      statTile(streak + (streak === 1 ? " week" : " weeks"), "Current streak") +
-      '</div>';
-
-    var volumeChart = '<div class="wt-chart-card"><div class="wt-chart-title-row"><span class="wt-chart-title">Weekly volume</span><span class="wt-chart-sub">Last 12 weeks</span></div>' +
-      barChartSvg(weeks, { height: 64, color: "var(--accent)" }) + '</div>';
-
-    var exercisePicker = mostTrained.length ? '<div class="wt-quick-add-row" style="margin-bottom:14px">' + mostTrained.map(function (n) {
+    // 1. Strength: top weight per session for the chosen exercise
+    var picker = mostTrained.length ? '<div class="wt-filter-row wt-scroll-row">' + mostTrained.map(function (n) {
       return '<button class="wt-filter-chip' + (n === progressExercise ? " wt-filter-chip-active" : "") + '" data-action="set-progress-exercise" data-arg="' + esc(n) + '">' + emojiFor(n) + ' ' + esc(n) + '</button>';
     }).join("") + '</div>' : '';
-
     var exChart = "";
-    if (progressExercise) {
-      if (series.length > 1) {
-        var first = series[0].weight, latest = series[series.length - 1].weight;
-        exChart = '<div class="wt-chart-card"><div class="wt-chart-title-row"><span class="wt-chart-title">' + emojiFor(progressExercise) + ' ' + esc(progressExercise) + '</span><span class="wt-chart-sub">best set weight</span></div>' +
-          lineChartSvg(series.map(function (p) { return p.weight; }), { height: 72, color: "var(--accent)" }) +
-          '<div class="wt-target" style="margin-top:10px">' + first + 'kg → ' + latest + 'kg over ' + series.length + ' sessions</div></div>';
-      } else if (series.length === 1) {
-        exChart = '<p class="wt-subtle">Log "' + esc(progressExercise) + '" a couple more times to see a trend.</p>';
-      }
+    if (series.length > 1) {
+      var weights = series.map(function (pt) { return pt.weight; });
+      var first = weights[0], latest = weights[weights.length - 1], best = Math.max.apply(null, weights);
+      var delta = Math.round((latest - first) * 100) / 100;
+      var summary = first + 'kg → ' + latest + 'kg over ' + series.length + ' sessions';
+      exChart = '<div class="wt-chart-card" role="img" aria-label="' + esc(progressExercise) + ': ' + summary + '">' +
+        '<div class="wt-chart-title-row"><span class="wt-chart-title">' + emojiFor(progressExercise) + ' ' + esc(progressExercise) + '</span><span class="wt-chart-sub">top weight per session</span></div>' +
+        lineChartSvg(weights, { height: 90, color: "var(--accent)" }) +
+        '<div class="wt-trend-foot"><span>' + summary + '</span><span class="wt-trend-delta">' + (delta > 0 ? '+' : '') + delta + 'kg</span></div>' +
+        (best > latest ? '<div class="wt-target" style="margin-top:6px">Best: ' + best + 'kg</div>' : '') + '</div>';
+    } else if (series.length === 1) {
+      exChart = '<p class="wt-subtle">Log ' + esc(progressExercise) + ' one more time to see a trend.</p>';
     }
 
+    // 2. Consistency: workouts per week against your goal
+    var wk = last12WeeksWorkouts(), goal = data.goals.sessions;
+    var hit = wk.filter(function (n) { return goal > 0 && n >= goal; }).length;
+    var consistency = '<div class="wt-chart-card" role="img" aria-label="Workouts per week, last 12 weeks. Goal of ' + goal + ' reached in ' + hit + ' of 12 weeks.">' +
+      '<div class="wt-chart-title-row"><span class="wt-chart-title">Workouts per week</span><span class="wt-chart-sub">last 12 weeks</span></div>' +
+      barChartSvg(wk, { height: 72, color: "var(--accent)", max: goal, goal: goal > 0 ? goal : 0,
+        colorFor: function (v) { return goal > 0 && v >= goal ? "var(--pr)" : "var(--accent)"; } }) +
+      '<div class="wt-trend-foot"><span>Dashed line = your goal of ' + goal + ' \u00b7 reached in ' + hit + ' of 12 weeks</span></div></div>';
+
+    // 3. Personal records
     var prRows = prs.length ? '<div class="wt-card wt-card-list"><div class="wt-list">' + prs.map(function (p) {
       return '<div class="wt-row"><span class="wt-row-tag" style="background:var(--pr)"></span>' +
         '<div class="wt-row-main"><div class="wt-row-title">' + emojiFor(p.exerciseName) + ' ' + esc(p.exerciseName) + '</div><div class="wt-row-meta">' + p.weight + 'kg × ' + p.reps + '</div></div>' +
@@ -1196,8 +1209,9 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible, .wt-input:
     }).join("") + '</div></div>' : '<p class="wt-subtle">No personal bests logged yet.</p>';
 
     return '<div class="wt-screen"><h2 class="wt-h2">Trends</h2>' +
-      statTiles +
-      '<div class="wt-section-title">Recent PRs</div>' + prRows +
+      '<div class="wt-section-title">Strength</div>' + picker + exChart +
+      '<div class="wt-section-title">Consistency</div>' + consistency +
+      '<div class="wt-section-title">Personal records</div>' + prRows +
       '</div>';
   }
 

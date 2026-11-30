@@ -14,7 +14,8 @@ Everything is stored on your device. There is no account and no server.
 ## Features
 - **Home:** your next workout and when you last did it, your weekly goal progress, and a "Beat last time" list of what you lifted on each exercise, with a nudge when you've earned a heavier weight.
 - **Workout:** log weight and reps for each set with large steppers, values pre-filled from last time, a rest timer and a progress bar that stays on screen.
-- **Trends and History:** best weights, charts and every past session.
+- **Trends:** a strength chart for each exercise, workouts per week against your goal, and your personal records.
+- **History:** every past session, with filters and search.
 - **Plans:** edit your training days and their exercises.
 - **Settings and backup:** export and import your data as a file.
 - **Light and dark mode**, following your phone's setting.
