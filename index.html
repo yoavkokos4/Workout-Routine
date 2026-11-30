@@ -870,15 +870,6 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible, .wt-input:
         '<span class="wt-row-value">' + daysAgoText(s.date) + '</span></div>';
     }).join("");
 
-    var mStats = monthStats();
-    var lastPR = prTimeline(1)[0];
-    var tiles = '<div class="wt-stat-grid wt-home-stats">' +
-      statTile(weekSets, "Sets this week") +
-      statTile(streak + (streak === 1 ? " wk" : " wks"), "Streak") +
-      statTile(mStats.volume.toLocaleString() + "kg", "Volume this month") +
-      statTile(lastPR ? emojiFor(lastPR.exerciseName) + " " + lastPR.weight + "kg" : "\u2014", "Latest PR") +
-      '</div>';
-
     return '<div class="wt-screen wt-home">' +
       '<div class="wt-eyebrow">Pump</div>' +
       '<h1 class="wt-display">' + greeting + '</h1>' +
@@ -894,7 +885,6 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible, .wt-input:
         '</div></div>' +
         weekStripHtml() +
       '</div>' +
-      tiles +
       '<button class="wt-cta wt-cta-ghost" data-action="go-start-workout">' + ICON.workout + ' Choose another workout</button>' +
       (data.sessions.length ? '<div class="wt-section-title">Recent</div><div class="wt-card wt-card-list"><div class="wt-list">' + recent + '</div></div>' : '') +
       '<div class="wt-links-row"><button class="wt-text-link" data-action="go-view" data-arg="settings">Settings &amp; backup</button></div>' +
