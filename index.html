@@ -365,6 +365,8 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible, .wt-input:
 .wt-home .wt-cta-ghost { margin: 0 0 8px; }
 .wt-home .wt-section-title { margin: 28px 0 10px; }
 .wt-stat-value { font-size: 26px; }
+.wt-try { color: var(--pr); font-weight: 600; }
+.wt-home .wt-card-list .wt-row { padding: 11px 0; }
 .wt-stat-tile .wt-stat-label { margin-top: 2px; }
 /* Workout: sticky progress header + bigger controls */
 .wt-sticky { position: sticky; top: 0; z-index: 6; margin: -30px -20px 16px; padding: 30px 20px 4px; background: var(--bg); background: color-mix(in srgb, var(--bg) 90%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
@@ -839,17 +841,44 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible, .wt-input:
   }
 
   // ---------- screens ----------
-  function planCard(t, label, action, arg) {
+  function planCard(t, label, action, arg, extra) {
     var col = DAY_COLORS[t.color] || "var(--accent)";
     return '<button class="wt-plan-card" style="background:' + col + '" data-action="' + action + '" data-arg="' + arg + '">' +
       '<span class="wt-plan-emoji">' + emojiFor(t.name) + '</span>' +
       '<span class="wt-plan-text"><span class="wt-plan-label">' + label + '</span><span class="wt-plan-name">' + esc(t.name) + '</span>' +
-      '<span class="wt-plan-meta">' + t.exercises.length + ' exercises</span></span>' +
+      '<span class="wt-plan-meta">' + t.exercises.length + ' exercises' + (extra ? ' · ' + extra : '') + '</span></span>' +
       '<span class="wt-plan-go">' + ICON.chevDown.replace("<svg", '<svg style="transform:rotate(-90deg)"') + '</span></button>';
+  }
+  // "last done 5 days ago" for a plan, so you can see how rested that muscle group is
+  function lastDoneText(t) {
+    for (var i = data.sessions.length - 1; i >= 0; i--) {
+      if (data.sessions[i].templateId === t.id) return "last done " + daysAgoText(data.sessions[i].date).toLowerCase();
+    }
+    return "not done yet";
   }
   function upNextCard() {
     var t = nextTemplate();
-    return t ? planCard(t, "Up next", "start-next", t.id) : '';
+    return t ? planCard(t, "Up next", "start-next", t.id, lastDoneText(t)) : '';
+  }
+  // What you lifted last time for the next workout, plus a nudge when you earned a heavier weight
+  function targetsCard() {
+    var t = nextTemplate();
+    if (!t || !t.exercises.length) return '';
+    var any = false;
+    var rows = t.exercises.map(function (ex) {
+      var prev = lastEntryFor(ex.name), right = "New", note = "";
+      if (prev) {
+        any = true;
+        var top = prev.sets.reduce(function (m, st) { return (st.weight > m.weight || (st.weight === m.weight && st.reps > m.reps)) ? st : m; }, prev.sets[0]);
+        right = top.weight + "kg × " + top.reps;
+        var prog = progressionFor({ exerciseName: ex.name, target: { sets: ex.targetSets, repMin: ex.repMin, repMax: ex.repMax } });
+        if (prog) note = '<div class="wt-row-meta wt-try">Try ' + prog.weight + 'kg today</div>';
+      }
+      return '<div class="wt-row"><div class="wt-row-main"><div class="wt-row-title">' + emojiFor(ex.name) + ' ' + esc(ex.name) + '</div>' + note + '</div>' +
+        '<span class="wt-row-value">' + right + '</span></div>';
+    }).join("");
+    if (!any) return '';
+    return '<div class="wt-section-title">Beat last time</div><div class="wt-card wt-card-list"><div class="wt-list">' + rows + '</div></div>';
   }
 
   function renderHome() {
@@ -857,36 +886,26 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible, .wt-input:
     var hour = new Date().getHours();
     var greeting = (hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening") + " " + (hour < 12 ? "☀️" : hour < 18 ? "👋" : "🌙");
     var weekSessions = data.sessions.filter(function (s) { return new Date() - new Date(s.date) <= 7 * 86400000; });
-    var weekSets = weekSessions.reduce(function (sum, s) { return sum + sessionSetCount(s); }, 0);
-    var streak = computeStreak();
-    var goalSets = data.goals.sets;
-
-    var recent = data.sessions.slice(-4).reverse().map(function (s) {
-      var tagStyle = s.dayColor ? "background:" + DAY_COLORS[s.dayColor] : "background:var(--border)";
-      var planLabel = s.templateName || "Freestyle";
-      return '<div class="wt-row"><span class="wt-row-tag" style="' + tagStyle + '"></span>' +
-        '<div class="wt-row-main"><div class="wt-row-title">' + emojiFor(planLabel) + ' ' + esc(planLabel) + '</div>' +
-        '<div class="wt-row-meta">' + s.entries.length + ' exercises · ' + sessionSetCount(s) + ' sets</div></div>' +
-        '<span class="wt-row-value">' + daysAgoText(s.date) + '</span></div>';
-    }).join("");
+    var goal = data.goals.sessions, left = goal - weekSessions.length;
+    var weekLine = '<b>' + weekSessions.length + ' of ' + goal + ' workouts</b> this week' +
+      (goal > 0 ? (left > 0 ? ' · ' + left + ' to go.' : ' · goal reached 🎉') : '.');
 
     return '<div class="wt-screen wt-home">' +
       '<div class="wt-eyebrow">Pump</div>' +
       '<h1 class="wt-display">' + greeting + '</h1>' +
       (last
-        ? '<p class="wt-subtle" style="margin-bottom:18px">Last session ' + daysAgoText(last.date).toLowerCase() + ' \u00b7 ' + sessionVolume(last).toLocaleString() + 'kg moved</p>'
+        ? '<p class="wt-subtle" style="margin-bottom:18px">Last workout: ' + esc(last.templateName || "Freestyle") + ' · ' + daysAgoText(last.date).toLowerCase() + '</p>'
         : '<p class="wt-subtle" style="margin-bottom:18px">No sessions logged yet. Start your first workout below.</p>') +
       upNextCard() +
       '<div class="wt-card wt-week-card">' +
-        '<div class="wt-ring-block">' + ring(weekSessions.length, data.goals.sessions, "var(--accent)", "workouts") +
-        '<div><div class="wt-ring-caption"><b>' + weekSessions.length + ' of ' + data.goals.sessions + ' workouts</b> this week \u00b7 ' + weekSets + ' sets logged.</div>' +
-        (streak > 0 ? '<div class="wt-ring-caption" style="margin-top:9px;display:flex;align-items:center;gap:6px;color:var(--accent)">' + ICON.flame + '<span style="color:var(--text);font-weight:600">' + streak + '</span>&nbsp;week streak</div>' : '') +
+        '<div class="wt-ring-block">' + ring(weekSessions.length, goal, "var(--accent)", "workouts") +
+        '<div><div class="wt-ring-caption">' + weekLine + '</div>' +
         '<button class="wt-text-link" style="margin-top:11px" data-action="go-view" data-arg="goals">Edit weekly goal</button>' +
         '</div></div>' +
         weekStripHtml() +
       '</div>' +
       '<button class="wt-cta wt-cta-ghost" data-action="go-start-workout">' + ICON.workout + ' Choose another workout</button>' +
-      (data.sessions.length ? '<div class="wt-section-title">Recent</div><div class="wt-card wt-card-list"><div class="wt-list">' + recent + '</div></div>' : '') +
+      targetsCard() +
       '<div class="wt-links-row"><button class="wt-text-link" data-action="go-view" data-arg="settings">Settings &amp; backup</button></div>' +
       '</div>';
   }

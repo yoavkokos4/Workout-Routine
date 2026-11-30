@@ -6,13 +6,13 @@ Everything is stored on your device. There is no account and no server.
 **Live:** https://yoavkokos4.github.io/Workout-Routine/
 
 <p>
-  <img src="docs/home.png" alt="Home with next workout, weekly goal and recent sessions" width="240">
+  <img src="docs/home.png" alt="Home with next workout, weekly goal and last-time lifts" width="240">
   <img src="docs/workout.png" alt="Workout screen with a logged set and rest timer" width="240">
   <img src="docs/home-dark.png" alt="Home dashboard in dark mode" width="240">
 </p>
 
 ## Features
-- **Home:** your next workout up top, a weekly goal ring with the last 7 days and your streak, and your recent sessions.
+- **Home:** your next workout and when you last did it, your weekly goal progress, and a "Beat last time" list of what you lifted on each exercise, with a nudge when you've earned a heavier weight.
 - **Workout:** log weight and reps for each set with large steppers, values pre-filled from last time, a rest timer and a progress bar that stays on screen.
 - **Trends and History:** best weights, charts and every past session.
 - **Plans:** edit your training days and their exercises.
